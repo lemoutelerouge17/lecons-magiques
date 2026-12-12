@@ -1,0 +1,11 @@
+{
+  "_info": "Modele seulement. Le vrai fichier donnees/config.json est cree automatiquement au premier lancement, et se remplit depuis l'onglet Reglages. Ne publie jamais le tien : il contient tes cles.",
+  "enfant": {"prenom": "", "age": 7},
+  "gemini": {"cle": "COLLE-TA-CLE-DANS-REGLAGES", "modele": ""},
+  "anthropic": {"cle": "", "modele": ""},
+  "voix": {"mode": "standard", "standard": "defaut", "style": "calme", "grave": 0, "reference": ""},
+  "explication": {"illustrations": "auto", "verif_voix": true, "verif_seuil": 0.85, "dossier": ""},
+  "whisper": {"modele": "medium"},
+  "serveur": {"port": 8791},
+  "appli": {"code": "genere automatiquement (6 chiffres)"}
+}

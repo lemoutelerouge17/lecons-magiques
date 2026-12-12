@@ -1,0 +1,28 @@
+# Bibliotheques de Lecons Magiques (versions testees ensemble).
+# torch / torchaudio sont installes a part par installer.ps1 (version CUDA ou processeur).
+transformers==5.2.0
+tokenizers==0.22.2
+diffusers==0.39.0
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface-hub==1.33.0
+librosa==0.11.0
+s3tokenizer==0.3.0
+resemble-perth==1.0.1
+conformer==0.3.2
+pyloudnorm==0.2.0
+omegaconf==2.4.0
+pykakasi==2.3.0
+spacy-pkuseg==1.0.2
+faster-whisper==1.2.1
+ctranslate2==4.9.2
+av==19.1.0
+soundfile==0.14.0
+num2words==0.5.14
+numpy==2.5.5
+pillow==13.0.0
+requests==2.34.2
+fastapi==0.141.1
+uvicorn==0.52.1
+python-multipart==0.0.32
+anthropic==0.120.2

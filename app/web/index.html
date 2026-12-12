@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçons Magiques</title>
+<style>
+  :root{--bleu:#1e4e8c;--bleu2:#2f6fbf;--jaune:#ffcc4d;--fond:#f4f7fb;--texte:#1f2a37;--gris:#6b7785;--vert:#2e7d32;--rouge:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+  header{background:linear-gradient(120deg,var(--bleu),var(--bleu2));color:#fff;padding:18px 28px;display:flex;align-items:center;gap:16px}
+  header h1{margin:0;font-size:26px;letter-spacing:.3px}
+  header .etoile{font-size:34px}
+  nav{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #dde3ea}
+  nav button{border:0;background:none;padding:14px 18px;font-size:15px;cursor:pointer;color:var(--gris);border-bottom:3px solid transparent}
+  nav button.actif{color:var(--bleu);border-bottom-color:var(--jaune);font-weight:600}
+  main{max-width:980px;margin:24px auto;padding:0 20px}
+  .carte{background:#fff;border-radius:14px;box-shadow:0 2px 10px #0000000f;padding:22px 24px;margin-bottom:18px}
+  .carte h2{margin:0 0 14px;font-size:19px}
+  label{display:block;font-weight:600;margin:12px 0 6px}
+  input[type=text],input[type=number],input[type=password],textarea,select{width:100%;padding:10px 12px;border:1px solid #cfd7e1;border-radius:9px;font-size:15px;font-family:inherit}
+  textarea{min-height:80px;resize:vertical}
+  .ligne{display:flex;gap:14px;flex-wrap:wrap}.ligne>div{flex:1;min-width:180px}
+  .btn{border:0;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:600;cursor:pointer;background:var(--bleu2);color:#fff}
+  .btn.grand{font-size:18px;padding:15px 28px;background:var(--vert)}
+  .btn.gris{background:#e7ecf2;color:var(--texte)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .aide{color:var(--gris);font-size:13.5px;margin-top:5px}
+  .alerte{background:#fff4d6;border:1px solid #f0d58a;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+  .ok{color:var(--vert);font-weight:600}.ko{color:var(--rouge);font-weight:600}
+  #depot{border:2px dashed #b8c6d8;border-radius:12px;padding:22px;text-align:center;color:var(--gris);cursor:pointer;background:#fafcff}
+  #depot.survol{border-color:var(--bleu2);background:#eef4ff}
+  #vignettes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  #vignettes img{width:84px;height:110px;object-fit:cover;border-radius:8px;border:1px solid #dde3ea}
+  #progression{display:none}
+  .barre{height:12px;background:#e7ecf2;border-radius:6px;overflow:hidden;margin:10px 0}
+  .barre div{height:100%;width:0;background:linear-gradient(90deg,var(--jaune),#ff9f43);transition:width .6s}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .lecon{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px #0000000f;cursor:pointer;transition:transform .15s}
+  .lecon:hover{transform:translateY(-3px)}
+  .lecon .img{height:120px;background:#dfe8f3 center/cover;display:flex;align-items:center;justify-content:center;font-size:40px}
+  .lecon .t{padding:10px 12px;font-weight:600}.lecon .d{padding:0 12px 10px;color:var(--gris);font-size:13px}
+  .code{font-size:34px;font-weight:700;letter-spacing:6px;color:var(--bleu)}
+  .adresse{font-size:20px;font-weight:600;font-family:Consolas,monospace}
+  .onglet{display:none}.onglet.actif{display:block}
+  .radio{display:flex;gap:10px;flex-wrap:wrap}
+  .radio label{font-weight:500;display:flex;align-items:center;gap:6px;border:1px solid #cfd7e1;border-radius:9px;padding:9px 12px;cursor:pointer;margin:0}
+  #enreg{display:inline-flex;align-items:center;gap:8px}
+  .point{width:12px;height:12px;border-radius:50%;background:var(--rouge);display:none;animation:clignote 1s infinite}
+  @keyframes clignote{50%{opacity:.2}}
+  .texte-lire{background:#f5f8fc;border-left:4px solid var(--jaune);padding:10px 14px;border-radius:6px;font-style:italic;margin:10px 0}
+</style>
+</head>
+<body>
+<header><span class="etoile">✨</span><h1>Leçons Magiques</h1></header>
+<nav>
+  <button data-o="creer" class="actif">Créer une leçon</button>
+  <button data-o="lecons">Mes leçons</button>
+  <button data-o="reglages">Réglages</button>
+  <button data-o="mobile">Appli mobile</button>
+</nav>
+<main>
+<!-- ======================= CRÉER ======================= -->
+<section id="creer" class="onglet actif">
+  <div id="alerteCle" class="alerte" style="display:none">👋 Bienvenue ! Commence par l'onglet <b>Réglages</b> : il faut une clé Gemini gratuite pour que l'IA écrive les leçons.</div>
+  <div class="carte">
+    <h2>Que veux-tu expliquer ?</h2>
+    <label>Sujet</label>
+    <input type="text" id="sujet" placeholder="Ex. : les volcans, le Moyen Âge, le cycle de l'eau…">
+    <div class="aide">Ou laisse vide et ajoute simplement les photos de la leçon.</div>
+    <label>Photos de la leçon (facultatif, 8 pages maximum)</label>
+    <div id="depot">📷 Clique ou glisse ici les photos des pages de la leçon</div>
+    <input type="file" id="fichiers" accept="image/*" multiple hidden>
+    <div id="vignettes"></div>
+    <label>Consigne (facultatif)</label>
+    <textarea id="consigne" placeholder="Ex. : insiste sur les mots difficiles ; il a un contrôle mardi sur la partie 2…"></textarea>
+    <div class="ligne">
+      <div><label>Prénom de l'enfant</label><input type="text" id="prenom"></div>
+      <div><label>Âge</label><input type="number" id="age" min="3" max="16"></div>
+    </div>
+    <p style="margin-top:20px"><button class="btn grand" id="btnCreer">✨ Créer la leçon</button></p>
+  </div>
+  <div class="carte" id="progression">
+    <h2>Préparation en cours…</h2>
+    <div id="etape">Démarrage</div>
+    <div class="barre"><div id="barre"></div></div>
+    <div class="aide">Compte 3 à 6 minutes. Le diaporama s'ouvrira tout seul à la fin.</div>
+  </div>
+  <div class="carte" id="resultat" style="display:none"></div>
+</section>
+<!-- ======================= LEÇONS ======================= -->
+<section id="lecons" class="onglet">
+  <div class="carte"><h2>Mes leçons</h2><div class="aide" id="dossierLecons"></div></div>
+  <div class="grille" id="grille"></div>
+</section>
+<!-- ======================= RÉGLAGES ======================= -->
+<section id="reglages" class="onglet">
+  <div class="carte">
+    <h2>1. Clé Gemini (gratuite) <span id="etatGemini"></span></h2>
+    <div class="aide">L'IA Gemini de Google écrit les leçons. Pour obtenir ta clé gratuite :
+      va sur <b>aistudio.google.com</b>, connecte-toi avec un compte Google, clique sur
+      <b>Get API key</b> puis <b>Create API key</b>, et copie-la ici.</div>
+    <label>Clé Gemini</label><input type="password" id="cleGemini" placeholder="Colle ta clé ici">
+    <details style="margin-top:12px"><summary>Option : clé Claude (payante, facultative)</summary>
+      <label>Clé Anthropic</label><input type="password" id="cleClaude" placeholder="Laisse vide si tu n'en as pas"></details>
+    <p><button class="btn" id="btnCles">Enregistrer</button> <span id="msgCles"></span></p>
+  </div>
+  <div class="carte">
+    <h2>2. L'enfant</h2>
+    <div class="ligne">
+      <div><label>Prénom par défaut</label><input type="text" id="prenomDefaut"></div>
+      <div><label>Âge par défaut</label><input type="number" id="ageDefaut" min="3" max="16"></div>
+    </div>
+    <p><button class="btn" id="btnEnfant">Enregistrer</button> <span id="msgEnfant"></span></p>
+  </div>
+  <div class="carte">
+    <h2>3. La voix du conteur</h2>
+    <div class="radio" id="choixVoix"></div>
+    <div id="blocEnreg" style="margin-top:14px">
+      <div class="aide">Pour utiliser ta propre voix : clique sur « Enregistrer », puis lis ce texte calmement, en souriant, pendant 15 à 20 secondes :</div>
+      <div class="texte-lire">« Il était une fois, dans une grande forêt, un petit renard très curieux. Chaque matin, il partait découvrir le monde : les rivières qui chantent, les montagnes enneigées et les étoiles qui brillent la nuit. Aujourd'hui, je vais te raconter son aventure ! »</div>
+      <button class="btn" id="enreg"><span class="point" id="point"></span><span id="txtEnreg">🎙 Enregistrer</span></button>
+      <span class="aide"> ou </span><button class="btn gris" id="btnFichierVoix">Importer un fichier audio</button>
+      <input type="file" id="fichierVoix" accept="audio/*" hidden>
+      <span id="msgVoix"></span>
+    </div>
+    <label>Style de lecture</label>
+    <select id="style"><option value="calme">Calme et posé (recommandé)</option><option value="conteur">Conteur</option><option value="vivant">Très vivant</option></select>
+<label>Hauteur de la voix</label>
+<select id="grave"><option value="0">Normale</option><option value="-1.5">Plus grave</option><option value="-3">Très grave</option><option value="1">Plus aiguë</option></select>
+    <p><button class="btn gris" id="btnEssai">▶ Écouter un essai</button> <span id="msgEssai"></span></p>
+    <audio id="audioEssai" controls style="display:none;width:100%"></audio>
+  </div>
+  <div class="carte">
+    <h2>4. Mon ordinateur</h2>
+    <div id="infosPC"></div>
+  </div>
+</section>
+<!-- ======================= MOBILE ======================= -->
+<section id="mobile" class="onglet">
+  <div class="carte">
+    <h2>Envoyer les leçons depuis un téléphone ou une tablette Android</h2>
+    <ol>
+      <li>Le téléphone doit être sur le <b>même Wi-Fi</b> que ce PC.</li>
+      <li>Sur le téléphone, ouvre Chrome à l'adresse :<br><span class="adresse" id="lienApk"></span><br>puis installe l'appli (autorise l'installation si Android le demande).</li>
+      <li>Dans l'appli, ouvre <b>Réglages</b> et saisis :
+        <p>Adresse : <span class="adresse" id="adresse"></span></p>
+        <p>Code : <span class="code" id="code"></span></p></li>
+      <li>Appuie sur « Enregistrer et tester » : tu dois voir « Connecté ».</li>
+    </ol>
+    <p><button class="btn gris" id="btnCode">Changer le code</button></p>
+    <div class="aide">Si le téléphone n'arrive pas à se connecter : à la première ouverture, Windows peut demander d'autoriser « Python » sur le réseau. Il faut accepter (réseaux privés).</div>
+  </div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+let infos={}, fichiers=[];
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('actif',x===b));
+  document.querySelectorAll('.onglet').forEach(o=>o.classList.toggle('actif',o.id===b.dataset.o));
+  if(b.dataset.o==='lecons')chargerLecons();});
+async function api(url,opts){const r=await fetch(url,opts);let j={};try{j=await r.json()}catch(e){}return j;}
+async function rafraichir(){
+  infos=await api('/api/local/infos');
+  $('#alerteCle').style.display=infos.gemini?'none':'block';
+  $('#etatGemini').innerHTML=infos.gemini?'<span class="ok">✔ enregistrée</span>':'<span class="ko">à faire</span>';
+  if(!$('#prenom').value)$('#prenom').value=infos.prenom||'';
+  if(!$('#age').value)$('#age').value=infos.age||7;
+  $('#prenomDefaut').value=infos.prenom||''; $('#ageDefaut').value=infos.age||7;
+  $('#style').value=infos.style||'conteur';$('#grave').value=String(infos.grave||0);
+  const cv=$('#choixVoix'); cv.innerHTML='';
+  (infos.voix_liste||[]).forEach(v=>{cv.insertAdjacentHTML('beforeend',`<label><input type="radio" name="voix" value="std:${v.id}" ${infos.voix_mode==='standard'&&infos.voix_standard===v.id?'checked':''}> ${v.nom}</label>`);});
+  cv.insertAdjacentHTML('beforeend',`<label><input type="radio" name="voix" value="clonee" ${infos.voix_mode==='clonee'?'checked':''} ${infos.voix_clonee?'':'disabled'}> Ma voix ${infos.voix_clonee?'':'(enregistre-la ci-dessous)'}</label>`);
+  cv.querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=i.value;api('/api/local/reglages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v==='clonee'?{voix_mode:'clonee'}:{voix_mode:'standard',voix_standard:v.slice(4)})});});
+  $('#infosPC').innerHTML=`<p>Carte graphique : <b>${infos.gpu||'aucune carte NVIDIA détectée'}</b></p>
+    <p>Illustrations : ${infos.illustrations?'<span class="ok">dessinées sur ce PC (belles images)</span>':'<span class="ko">dessins simplifiés</span> — il faut une carte NVIDIA d\'au moins 12 Go pour les belles images'}</p>
+    <p>Dossier des leçons : <b>${infos.dossier}</b></p>`;
+  $('#adresse').textContent=infos.adresse; $('#lienApk').textContent=infos.adresse+'/lecons-magiques.apk'; $('#code').textContent=infos.code;
+  $('#dossierLecons').textContent='Rangées dans : '+infos.dossier;
+  if(infos.etat&&infos.etat.en_cours)suivre();
+}
+// ---------- photos
+const depot=$('#depot');
+depot.onclick=()=>$('#fichiers').click();
+$('#fichiers').onchange=e=>ajouter([...e.target.files]);
+depot.ondragover=e=>{e.preventDefault();depot.classList.add('survol')};
+depot.ondragleave=()=>depot.classList.remove('survol');
+depot.ondrop=e=>{e.preventDefault();depot.classList.remove('survol');ajouter([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))};
+function ajouter(l){fichiers=fichiers.concat(l).slice(0,8);const v=$('#vignettes');v.innerHTML='';
+  fichiers.forEach(f=>{const i=document.createElement('img');i.src=URL.createObjectURL(f);v.appendChild(i)});
+  depot.textContent=fichiers.length?`📷 ${fichiers.length} page(s) — clique pour en ajouter`:'📷 Clique ou glisse ici les photos des pages de la leçon';}
+// ---------- créer
+$('#btnCreer').onclick=async()=>{
+  const fd=new FormData();fd.append('sujet',$('#sujet').value);fd.append('consigne',$('#consigne').value);
+  fd.append('prenom',$('#prenom').value);fd.append('age',$('#age').value);
+  fichiers.forEach(f=>fd.append('photos',f));
+  $('#btnCreer').disabled=true;$('#resultat').style.display='none';
+  const r=await api('/api/local/creer',{method:'POST',body:fd});
+  if(!r.ok){$('#btnCreer').disabled=false;montrerResultat(false,r.message||'Erreur.');return;}
+  fichiers=[];ajouter([]);suivre();};
+let suivi=null;
+function suivre(){$('#progression').style.display='block';$('#btnCreer').disabled=true;
+  if(suivi)return;
+  suivi=setInterval(async()=>{const e=await api('/api/local/etat');
+    if(e.en_cours){$('#etape').textContent=e.etape||'…';
+      const m=(e.etape||'').match(/\((\d+)\/(\d+)\)/);let p=5;
+      if(/Ecriture/.test(e.etape))p=10;
+      if(/Dessin/.test(e.etape)&&m)p=15+55*m[1]/m[2];
+      if(/voix/i.test(e.etape)&&m)p=70+28*m[1]/m[2];
+      $('#barre').style.width=p+'%';return;}
+    clearInterval(suivi);suivi=null;$('#progression').style.display='none';$('#btnCreer').disabled=false;
+    if(e.dernier)montrerResultat(e.dernier.ok,e.dernier.message,e.dernier.dossier);},3000);}
+function montrerResultat(ok,msg,dossier){const r=$('#resultat');r.style.display='block';
+  r.innerHTML=`<h2>${ok?'🎉 C\'est prêt !':'😕 Oups'}</h2><p>${msg}</p>`+(ok&&dossier?`<p><a class="btn" href="/lecons/${encodeURIComponent(dossier)}/Diaporama.html" target="_blank">Ouvrir la leçon</a></p>`:'');}
+// ---------- leçons
+async function chargerLecons(){const r=await api('/api/local/lecons');const g=$('#grille');g.innerHTML='';
+  if(!r.lecons||!r.lecons.length){g.innerHTML='<p class="aide">Aucune leçon pour l\'instant.</p>';return;}
+  r.lecons.forEach(l=>{const d=encodeURIComponent(l.dossier);
+    g.insertAdjacentHTML('beforeend',`<div class="lecon" onclick="window.open('/lecons/${d}/Diaporama.html')">
+      <div class="img" style="${l.vignette?`background-image:url('/lecons/${d}/${l.vignette}')`:''}">${l.vignette?'':'📘'}</div>
+      <div class="t">${l.titre}</div><div class="d">${l.date}</div></div>`);});}
+// ---------- réglages
+async function enregistrer(d,msg){const r=await api('/api/local/reglages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+  $(msg).innerHTML=r.ok?'<span class="ok">✔ Enregistré</span>':'<span class="ko">Erreur</span>';rafraichir();}
+$('#btnCles').onclick=()=>{const d={};if($('#cleGemini').value)d.gemini_cle=$('#cleGemini').value;d.claude_cle=$('#cleClaude').value;
+  enregistrer(d,'#msgCles');$('#cleGemini').value='';};
+$('#btnEnfant').onclick=()=>enregistrer({prenom:$('#prenomDefaut').value,age:$('#ageDefaut').value},'#msgEnfant');
+$('#style').onchange=()=>enregistrer({style:$('#style').value},'#msgEssai');
+$('#grave').onchange=()=>enregistrer({grave:parseFloat($('#grave').value)},'#msgEssai');
+$('#btnCode').onclick=()=>{if(confirm('Changer le code ? Il faudra le ressaisir dans l\'appli.'))enregistrer({nouveau_code:true},'#msgEssai');};
+$('#btnEssai').onclick=async()=>{$('#msgEssai').textContent='Préparation de l\'essai (30 s environ la première fois)…';$('#btnEssai').disabled=true;
+  const r=await fetch('/api/local/essai_voix',{method:'POST'});$('#btnEssai').disabled=false;
+  if(r.ok){const a=$('#audioEssai');a.src=URL.createObjectURL(await r.blob());a.style.display='block';a.play();$('#msgEssai').textContent='';}
+  else{let j={};try{j=await r.json()}catch(e){}$('#msgEssai').innerHTML='<span class="ko">'+(j.message||'Erreur')+'</span>';}};
+// enregistrement micro -> WAV
+let flux,ctx,source,proc,morceaux=[],enCours=false,debut=0;
+$('#enreg').onclick=async()=>{
+  if(!enCours){try{flux=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+    catch(e){$('#msgVoix').innerHTML='<span class="ko">Micro inaccessible : autorise-le dans le navigateur.</span>';return;}
+    ctx=new AudioContext();source=ctx.createMediaStreamSource(flux);proc=ctx.createScriptProcessor(4096,1,1);morceaux=[];
+    proc.onaudioprocess=e=>{morceaux.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      const s=(Date.now()-debut)/1000;$('#txtEnreg').textContent=`⏹ Arrêter (${s.toFixed(0)} s)`;if(s>=30)$('#enreg').click();};
+    source.connect(proc);proc.connect(ctx.destination);debut=Date.now();enCours=true;$('#point').style.display='inline-block';return;}
+  enCours=false;$('#point').style.display='none';$('#txtEnreg').textContent='🎙 Enregistrer';
+  proc.disconnect();source.disconnect();flux.getTracks().forEach(t=>t.stop());
+  const wav=encoderWav(morceaux,ctx.sampleRate);ctx.close();envoyerVoix(wav,'voix.wav');};
+$('#btnFichierVoix').onclick=()=>$('#fichierVoix').click();
+$('#fichierVoix').onchange=e=>{if(e.target.files[0])envoyerVoix(e.target.files[0],e.target.files[0].name)};
+async function envoyerVoix(blob,nom){$('#msgVoix').textContent='Envoi…';const fd=new FormData();fd.append('audio',blob,nom);
+  const r=await api('/api/local/voix',{method:'POST',body:fd});
+  $('#msgVoix').innerHTML=r.ok?'<span class="ok">✔ '+r.message+'</span>':'<span class="ko">'+(r.message||'Erreur')+'</span>';rafraichir();}
+function encoderWav(m,freq){const n=m.reduce((a,b)=>a+b.length,0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const s=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  s(0,'RIFF');v.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,freq,true);v.setUint32(28,freq*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,n*2,true);
+  let o=44;m.forEach(b=>{for(let i=0;i<b.length;i++,o+=2){const x=Math.max(-1,Math.min(1,b[i]));v.setInt16(o,x<0?x*0x8000:x*0x7FFF,true)}});
+  return new Blob([buf],{type:'audio/wav'});}
+rafraichir();
+</script>
+</body>
+</html>

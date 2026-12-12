@@ -1,0 +1,13 @@
+# Donnees personnelles : cles API, code d'acces, voix enregistree, journaux
+donnees/
+# Environnement Python cree par l'installeur
+.venv/
+__pycache__/
+*.pyc
+# Lecons generees, fichiers temporaires
+*.log
+*.tmp
+Thumbs.db
+desktop.ini
+# L'APK est publie dans les "Releases" GitHub plutot que dans le code
+android/*.apk

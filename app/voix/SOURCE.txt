@@ -1,0 +1,3 @@
+﻿conteur_maison.wav : voix enregistree par l'auteur de Lecons Magiques, fournie avec son accord (voix par defaut).
+conteur_fr.wav : extrait de 16 s de « Fables de La Fontaine, livre 8 », lu par Jean Lambert pour LibriVox.
+Enregistrement place dans le domaine public (https://archive.org/details/fables_de_la_fontaine_08_jl_librivox).

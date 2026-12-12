@@ -1,0 +1,30 @@
+Leçons Magiques
+Copyright (c) 2026 lemoutelerouge17
+
+Ce projet (code, interface, scripts, guide et voix « Le conteur ») est mis à disposition
+selon les termes de la licence Creative Commons
+Attribution - Pas d'Utilisation Commerciale 4.0 International (CC BY-NC 4.0).
+
+Vous êtes autorisé à :
+  - Partager : copier, distribuer et communiquer le projet par tous moyens et sous tous formats ;
+  - Adapter : remixer, transformer et créer à partir du projet.
+
+Selon les conditions suivantes :
+  - Attribution : vous devez créditer le projet (nom et lien vers le dépôt d'origine)
+    et indiquer si des modifications ont été effectuées ;
+  - Pas d'utilisation commerciale : vous n'êtes pas autorisé à faire un usage commercial
+    de tout ou partie du projet (vente, service payant, publicité, etc.).
+
+Texte juridique complet : https://creativecommons.org/licenses/by-nc/4.0/legalcode.fr
+Résumé : https://creativecommons.org/licenses/by-nc/4.0/deed.fr
+
+La voix « Le conteur » (app/voix/conteur_maison.wav) est la voix de l'auteur. En plus de la
+licence ci-dessus, elle ne doit pas être utilisée pour faire dire à cette voix des propos
+trompeurs, offensants, ou se faire passer pour l'auteur.
+
+Composants tiers, sous leur propre licence :
+  - Chatterbox Multilingual (Resemble AI) : MIT
+  - Z-Image-Turbo (Tongyi-MAI) : Apache 2.0
+  - faster-whisper / Whisper : MIT
+  - Voix « Jean » (app/voix/conteur_fr.wav) : Jean Lambert pour LibriVox, domaine public
+Ces modèles ne sont pas inclus dans le dépôt : l'installeur les télécharge depuis leur source.
