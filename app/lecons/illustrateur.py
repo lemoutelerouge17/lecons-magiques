@@ -63,6 +63,17 @@ def disponible():
         return False
 
 
+def _dossier_modele():
+    """Dossier local du modele telecharge. On ouvre directement ce dossier : le modele
+    est complet pour dessiner meme sans ses fichiers de presentation (images d'exemple,
+    PDF de demo), que l'installeur ne telecharge pas et que huggingface_hub reclamerait."""
+    from huggingface_hub import try_to_load_from_cache
+    p = try_to_load_from_cache(MODELE, "model_index.json")
+    if isinstance(p, str) and Path(p).exists():
+        return str(Path(p).parent)
+    raise ValueError("Le dessinateur d'illustrations n'est pas telecharge : relance Installer.bat.")
+
+
 def generer(descriptions, dossier, progression=None, graine=1234):
     """Dessine une image par description. Renvoie la liste des noms de fichiers
     (ou None pour une image ratee). Toujours libere la carte graphique a la fin."""
@@ -76,7 +87,7 @@ def generer(descriptions, dossier, progression=None, graine=1234):
         pipe = None
         try:
             LOG.info("chargement de %s ...", MODELE)
-            pipe = ZImagePipeline.from_pretrained(MODELE, torch_dtype=torch.bfloat16,
+            pipe = ZImagePipeline.from_pretrained(_dossier_modele(), torch_dtype=torch.bfloat16,
                                                   local_files_only=True)
             try:
                 pipe.vae.enable_tiling()       # decodage par morceaux : moins de memoire

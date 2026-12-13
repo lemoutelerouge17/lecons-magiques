@@ -100,7 +100,12 @@ def lire_photo(chemin):
 def _demande(sujet, consigne, photos, prenom, age):
     d = f"Sujet : {sujet or 'la lecon en photo'}\nEnfant : {prenom or 'mon enfant'}, {age} ans.\n"
     if consigne:
-        d += f"\nTEXTE OU CONSIGNE DE L'UTILISATEUR :\n{consigne[:12000]}\n"
+        d += f"\nTEXTE OU CONSIGNE DE L'UTILISATEUR :\n{consigne[:36000]}\n"
+    if "[Texte du PDF" in (consigne or ""):
+        d += ("\nLa lecon vient d'un PDF : son texte est donne ci-dessus (il fait foi pour "
+              "l'orthographe et les chiffres) et ses premieres pages sont jointes en images "
+              "(schemas, cartes, illustrations). Si le PDF est long, garde l'essentiel du "
+              "programme de l'enfant.\n")
     if len(photos) == 1:
         d += "\nLa photo jointe est la lecon a expliquer (lis-la attentivement).\n"
     elif photos:

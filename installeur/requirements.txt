@@ -26,3 +26,4 @@ fastapi==0.141.1
 uvicorn==0.52.1
 python-multipart==0.0.32
 anthropic==0.120.2
+pypdfium2==5.3.0

@@ -68,21 +68,47 @@ def _code_ok(request):
 
 
 async def _photos(formulaire, dossier):
-    chemins = []
+    """Photos et PDF recus -> (images des pages, texte extrait des PDF, message d'info)."""
+    from lecons import pdf_lecon
+    from lecons.ecriture import MAX_PHOTOS
+    chemins, textes, infos = [], [], []
     for i, f in enumerate(formulaire.getlist("photos"), 1):
         if not hasattr(f, "read"):
             continue
-        ext = _TYPES.get((getattr(f, "content_type", "") or "").lower())
-        if not ext:
-            raise ValueError(f"La photo {i} n'est pas une image JPG, PNG ou WEBP.")
-        donnees = await f.read(15 * 1024 * 1024 + 1)
-        if len(donnees) > 15 * 1024 * 1024:
-            raise ValueError(f"La photo {i} est trop lourde (15 Mo maximum).")
+        nom = getattr(f, "filename", "") or f"fichier {i}"
+        type_mime = (getattr(f, "content_type", "") or "").lower()
+        donnees = await f.read(pdf_lecon.TAILLE_MAX + 1)
         dossier.mkdir(parents=True, exist_ok=True)
-        p = dossier / f"page {i:02d}{ext}"
+        if pdf_lecon.est_pdf(donnees, nom, type_mime):
+            if len(donnees) > pdf_lecon.TAILLE_MAX:
+                raise ValueError(f"Le PDF « {nom} » est trop lourd (40 Mo maximum).")
+            p = dossier / f"document {i:02d}.pdf"
+            p.write_bytes(donnees)
+            images, texte, total = pdf_lecon.convertir(
+                p, dossier, len(chemins) + 1, MAX_PHOTOS - len(chemins))
+            chemins += images
+            if texte:
+                textes.append(f"[Texte du PDF « {nom} », {total} page(s)]\n{texte}")
+            if total > len(images):
+                infos.append(f"« {nom} » : {total} pages, les {len(images)} premières sont "
+                             "illustrées et tout le texte est lu.")
+            continue
+        ext = _TYPES.get(type_mime)
+        if not ext:
+            raise ValueError(f"« {nom} » n'est ni une image (JPG, PNG, WEBP) ni un PDF.")
+        if len(donnees) > 15 * 1024 * 1024:
+            raise ValueError(f"La photo « {nom} » est trop lourde (15 Mo maximum).")
+        if len(chemins) >= MAX_PHOTOS:
+            infos.append(f"8 pages maximum : « {nom} » n'a pas été prise en compte.")
+            continue
+        p = dossier / f"page {len(chemins) + 1:02d}{ext}"
         p.write_bytes(donnees)
         chemins.append(str(p))
-    return chemins
+    return chemins, "\n\n".join(textes), " ".join(infos)
+
+
+def _avec_texte(consigne, texte_pdf):
+    return f"{consigne}\n\n{texte_pdf}".strip() if texte_pdf else consigne
 
 
 def creer_app():
@@ -197,14 +223,14 @@ def creer_app():
         form = await request.form(max_files=8, max_fields=20)
         dossier = RECUES / datetime.now().strftime("%Y-%m-%d %Hh%M%S")
         try:
-            photos = await _photos(form, dossier)
-            msg = generateur.lancer(str(form.get("sujet") or "").strip()[:120],
-                                    str(form.get("consigne") or "").strip()[:4000], photos,
+            photos, texte_pdf, info = await _photos(form, dossier)
+            consigne = _avec_texte(str(form.get("consigne") or "").strip()[:4000], texte_pdf)
+            msg = generateur.lancer(str(form.get("sujet") or "").strip()[:120], consigne, photos,
                                     str(form.get("prenom") or "").strip()[:40],
                                     int(form.get("age") or 0), source="pc")
         except ValueError as e:
             return refus(str(e), 409)
-        return {"ok": True, "message": msg}
+        return {"ok": True, "message": f"{msg} {info}".strip()}
 
     @app.get("/api/local/etat")
     def etat(request: Request):
@@ -258,13 +284,14 @@ def creer_app():
         dossier = RECUES / datetime.now().strftime("%Y-%m-%d %Hh%M%S")
         note = str(form.get("note") or "").strip()[:2000]
         try:
-            photos = await _photos(form, dossier)
-            msg = generateur.lancer(str(form.get("sujet") or "").strip()[:120], note, photos,
+            photos, texte_pdf, info = await _photos(form, dossier)
+            msg = generateur.lancer(str(form.get("sujet") or "").strip()[:120],
+                                    _avec_texte(note, texte_pdf), photos,
                                     str(form.get("prenom") or "").strip()[:40], 0,
                                     source="android")
         except ValueError as e:
             return refus(str(e), 409)
-        return {"ok": True, "message": msg, "photos": len(photos)}
+        return {"ok": True, "message": f"{msg} {info}".strip(), "photos": len(photos)}
 
     @app.get("/lecons-magiques.apk")
     def apk(request: Request):

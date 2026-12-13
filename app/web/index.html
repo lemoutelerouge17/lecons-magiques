@@ -49,6 +49,7 @@
   .point{width:12px;height:12px;border-radius:50%;background:var(--rouge);display:none;animation:clignote 1s infinite}
   @keyframes clignote{50%{opacity:.2}}
   .texte-lire{background:#f5f8fc;border-left:4px solid var(--jaune);padding:10px 14px;border-radius:6px;font-style:italic;margin:10px 0}
+#vignettes .vpdf{display:inline-flex;align-items:center;justify-content:center;width:110px;height:140px;margin:4px;padding:6px;border-radius:8px;background:#fff4d6;color:#7a4b00;font-size:12px;text-align:center;word-break:break-all;vertical-align:top}
 </style>
 </head>
 <body>
@@ -67,10 +68,10 @@
     <h2>Que veux-tu expliquer ?</h2>
     <label>Sujet</label>
     <input type="text" id="sujet" placeholder="Ex. : les volcans, le Moyen Âge, le cycle de l'eau…">
-    <div class="aide">Ou laisse vide et ajoute simplement les photos de la leçon.</div>
-    <label>Photos de la leçon (facultatif, 8 pages maximum)</label>
-    <div id="depot">📷 Clique ou glisse ici les photos des pages de la leçon</div>
-    <input type="file" id="fichiers" accept="image/*" multiple hidden>
+    <div class="aide">Ou laisse vide et ajoute simplement les photos ou le PDF de la leçon.</div>
+    <label>Photos ou PDF de la leçon (facultatif, 8 pages illustrées maximum)</label>
+    <div id="depot">📷 Clique ou glisse ici les photos ou le PDF de la leçon</div>
+    <input type="file" id="fichiers" accept="image/*,application/pdf,.pdf" multiple hidden>
     <div id="vignettes"></div>
     <label>Consigne (facultatif)</label>
     <textarea id="consigne" placeholder="Ex. : insiste sur les mots difficiles ; il a un contrôle mardi sur la partie 2…"></textarea>
@@ -186,10 +187,13 @@ depot.onclick=()=>$('#fichiers').click();
 $('#fichiers').onchange=e=>ajouter([...e.target.files]);
 depot.ondragover=e=>{e.preventDefault();depot.classList.add('survol')};
 depot.ondragleave=()=>depot.classList.remove('survol');
-depot.ondrop=e=>{e.preventDefault();depot.classList.remove('survol');ajouter([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')))};
+const estPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+depot.ondrop=e=>{e.preventDefault();depot.classList.remove('survol');ajouter([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')||estPdf(f)))};
 function ajouter(l){fichiers=fichiers.concat(l).slice(0,8);const v=$('#vignettes');v.innerHTML='';
-  fichiers.forEach(f=>{const i=document.createElement('img');i.src=URL.createObjectURL(f);v.appendChild(i)});
-  depot.textContent=fichiers.length?`📷 ${fichiers.length} page(s) — clique pour en ajouter`:'📷 Clique ou glisse ici les photos des pages de la leçon';}
+  fichiers.forEach(f=>{if(estPdf(f)){const d=document.createElement('div');d.className='vpdf';d.textContent='📄 '+f.name;v.appendChild(d);}
+    else{const i=document.createElement('img');i.src=URL.createObjectURL(f);v.appendChild(i);}});
+  const nbPdf=fichiers.filter(estPdf).length,nbImg=fichiers.length-nbPdf;
+  depot.textContent=fichiers.length?`📎 ${[nbImg?nbImg+' photo(s)':'',nbPdf?nbPdf+' PDF':''].filter(Boolean).join(' + ')} — clique pour en ajouter`:'📷 Clique ou glisse ici les photos ou le PDF de la leçon';}
 // ---------- créer
 $('#btnCreer').onclick=async()=>{
   const fd=new FormData();fd.append('sujet',$('#sujet').value);fd.append('consigne',$('#consigne').value);

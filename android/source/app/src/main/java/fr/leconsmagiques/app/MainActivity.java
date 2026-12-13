@@ -52,7 +52,7 @@ import java.util.ArrayList;
 /** Lecons Magiques : envoie les photos d'une lecon au PC (reseau de la maison). */
 public class MainActivity extends Activity {
 
-    private static final int REQ_GALERIE = 1, REQ_PHOTO = 2, REQ_NOTIF = 3;
+    private static final int REQ_GALERIE = 1, REQ_PHOTO = 2, REQ_NOTIF = 3, REQ_PDF = 4;
     private static final int MAX_PAGES = 8;
     private static final String CANAL = "lecons_magiques";
 
@@ -146,7 +146,8 @@ public class MainActivity extends Activity {
         titre.setTypeface(Typeface.DEFAULT_BOLD);
         col.addView(titre);
         TextView aide = new TextView(this);
-        aide.setText("Prends chaque page en photo (8 maximum). Le PC prépare l'explication "
+        aide.setText("Prends chaque page en photo (8 maximum) ou choisis le PDF de la leçon. "
+                + "Le PC prépare l'explication "
                 + "avec sa voix et des dessins, puis l'ouvre sur le PC.");
         aide.setTextSize(14);
         aide.setPadding(0, dp(4), 0, dp(6));
@@ -156,6 +157,8 @@ public class MainActivity extends Activity {
                 v -> prendrePhoto()));
         col.addView(bouton("🖼  Choisir dans la galerie", Color.parseColor("#1976D2"),
                 v -> ouvrirGalerie()));
+        col.addView(bouton("📄  Choisir un PDF", Color.parseColor("#6A1B9A"),
+                v -> ouvrirPdf()));
 
         compteur = etiquette("");
         col.addView(compteur);
@@ -174,7 +177,7 @@ public class MainActivity extends Activity {
         champPrenom = new EditText(this);
         champPrenom.setSingleLine(true);
         champPrenom.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        champPrenom.setText(prefs.getString("prenom", "Paul"));
+        champPrenom.setText(prefs.getString("prenom", ""));
         col.addView(champPrenom);
 
         col.addView(etiquette("Sujet ou consigne (facultatif)"));
@@ -202,10 +205,30 @@ public class MainActivity extends Activity {
     }
 
     private void rafraichir() {
-        compteur.setText(pages.isEmpty() ? "Aucune page pour l'instant"
-                : pages.size() + (pages.size() > 1 ? " pages prêtes" : " page prête"));
+        int nbPdf = 0;
+        for (Uri u : pages) if (estPdf(u)) nbPdf++;
+        int nbImg = pages.size() - nbPdf;
+        String txt = pages.isEmpty() ? "Aucune page pour l'instant" : "";
+        if (nbImg > 0) txt += nbImg + (nbImg > 1 ? " photos" : " photo");
+        if (nbPdf > 0) txt += (nbImg > 0 ? " + " : "") + nbPdf + " PDF";
+        if (!pages.isEmpty()) txt += " prêt" + (pages.size() > 1 ? "s" : "");
+        compteur.setText(txt);
         vignettes.removeAllViews();
         for (Uri u : pages) {
+            if (estPdf(u)) {
+                TextView tv = new TextView(this);
+                LinearLayout.LayoutParams lpp = new LinearLayout.LayoutParams(dp(84), dp(110));
+                lpp.rightMargin = dp(8);
+                tv.setLayoutParams(lpp);
+                tv.setGravity(Gravity.CENTER);
+                tv.setBackgroundColor(Color.parseColor("#FFF4D6"));
+                tv.setTextColor(Color.parseColor("#7A4B00"));
+                tv.setTextSize(12);
+                tv.setPadding(dp(4), dp(4), dp(4), dp(4));
+                tv.setText("📄\n" + nomDe(u));
+                vignettes.addView(tv);
+                continue;
+            }
             ImageView iv = new ImageView(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(84), dp(110));
             lp.rightMargin = dp(8);
@@ -276,6 +299,53 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean estPdf(Uri u) {
+        try {
+            String type = getContentResolver().getType(u);
+            if ("application/pdf".equals(type)) return true;
+        } catch (Exception ignore) { }
+        String s = u.toString().toLowerCase();
+        return s.endsWith(".pdf");
+    }
+
+    private String nomDe(Uri u) {
+        try (android.database.Cursor c = getContentResolver().query(u,
+                new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                String n = c.getString(0);
+                if (n != null && !n.isEmpty()) return n;
+            }
+        } catch (Exception ignore) { }
+        return "lecon.pdf";
+    }
+
+    /** Lit le PDF tel quel (40 Mo maximum) : c'est le PC qui le decoupe en pages. */
+    private byte[] lireFichier(Uri u) throws Exception {
+        try (InputStream s = getContentResolver().openInputStream(u)) {
+            if (s == null) throw new Exception("fichier illisible");
+            ByteArrayOutputStream b = new ByteArrayOutputStream();
+            byte[] tampon = new byte[65536];
+            int n;
+            while ((n = s.read(tampon)) > 0) {
+                b.write(tampon, 0, n);
+                if (b.size() > 40 * 1024 * 1024) throw new Exception("PDF trop lourd (40 Mo maximum)");
+            }
+            return b.toByteArray();
+        }
+    }
+
+    private void ouvrirPdf() {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        i.setType("application/pdf");
+        i.addCategory(Intent.CATEGORY_OPENABLE);
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        try {
+            startActivityForResult(i, REQ_PDF);
+        } catch (ActivityNotFoundException e) {
+            toast("Aucun gestionnaire de fichiers trouvé.");
+        }
+    }
+
     private void ouvrirGalerie() {
         Intent i = new Intent(Intent.ACTION_GET_CONTENT);
         i.setType("image/*");
@@ -298,7 +368,7 @@ public class MainActivity extends Activity {
                 try { getContentResolver().delete(photoEnCours, null, null); } catch (Exception ignore) { }
             }
             photoEnCours = null;
-        } else if (code == REQ_GALERIE && resultat == RESULT_OK && data != null) {
+        } else if ((code == REQ_GALERIE || code == REQ_PDF) && resultat == RESULT_OK && data != null) {
             ClipData clip = data.getClipData();
             if (clip != null) {
                 for (int k = 0; k < clip.getItemCount(); k++) ajouter(clip.getItemAt(k).getUri());
@@ -395,8 +465,9 @@ public class MainActivity extends Activity {
 
     private static void fichier(OutputStream o, String limite, String nom, String nomFichier,
                                 byte[] donnees) throws Exception {
+        String type = nomFichier.endsWith(".pdf") ? "application/pdf" : "image/jpeg";
         o.write(("--" + limite + "\r\nContent-Disposition: form-data; name=\"" + nom
-                + "\"; filename=\"" + nomFichier + "\"\r\nContent-Type: image/jpeg\r\n\r\n")
+                + "\"; filename=\"" + nomFichier + "\"\r\nContent-Type: " + type + "\r\n\r\n")
                 .getBytes(StandardCharsets.UTF_8));
         o.write(donnees);
         o.write("\r\n".getBytes(StandardCharsets.UTF_8));
@@ -406,18 +477,27 @@ public class MainActivity extends Activity {
         final String prenom = champPrenom.getText().toString().trim();
         final String note = champNote.getText().toString().trim();
         if (pages.isEmpty() && note.isEmpty()) {
-            toast("Ajoute au moins une photo ou écris un sujet.");
+            toast("Ajoute au moins une photo, un PDF ou écris un sujet.");
             return;
         }
         prefs.edit().putString("prenom", prenom).apply();
         boutonEnvoyer.setEnabled(false);
-        afficherStatut("Préparation des photos…");
+        afficherStatut("Préparation des pages…");
         final ArrayList<Uri> copie = new ArrayList<>(pages);
         new Thread(() -> {
             try {
                 String limite = "----LeconsMagiques" + System.currentTimeMillis();
                 ArrayList<byte[]> images = new ArrayList<>();
-                for (Uri u : copie) images.add(preparerImage(u));
+                ArrayList<String> noms = new ArrayList<>();
+                for (Uri u : copie) {
+                    if (estPdf(u)) {
+                        images.add(lireFichier(u));
+                        noms.add("lecon" + (noms.size() + 1) + ".pdf");
+                    } else {
+                        images.add(preparerImage(u));
+                        noms.add("page" + (noms.size() + 1) + ".jpg");
+                    }
+                }
                 afficherStatut("Envoi au PC…");
                 HttpURLConnection c = ouvrir("/api/explication", "POST");
                 c.setDoOutput(true);
@@ -427,7 +507,7 @@ public class MainActivity extends Activity {
                     champ(o, limite, "prenom", prenom);
                     champ(o, limite, "note", note);
                     for (int k = 0; k < images.size(); k++) {
-                        fichier(o, limite, "photos", "page" + (k + 1) + ".jpg", images.get(k));
+                        fichier(o, limite, "photos", noms.get(k), images.get(k));
                     }
                     o.write(("--" + limite + "--\r\n").getBytes(StandardCharsets.UTF_8));
                 }

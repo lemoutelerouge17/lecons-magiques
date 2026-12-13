@@ -2,11 +2,11 @@
 
 **Transforme une leçon d'école en petit dessin animé raconté, adapté à l'âge de l'enfant.**
 
-On photographie la leçon (ou on tape le sujet) et le PC prépare en quelques minutes un diaporama illustré, lu à voix haute par un conteur. Une appli Android permet d'envoyer les photos depuis le téléphone ou la tablette de la maison.
+On photographie la leçon, on dépose son PDF, ou on tape simplement le sujet, et le PC prépare en quelques minutes un diaporama illustré, lu à voix haute par un conteur. Une appli Android permet d'envoyer les photos depuis le téléphone ou la tablette de la maison.
 
 ## Ce que ça fait
 
-1. Lit la leçon (photos ou texte) et la réécrit avec des mots simples, en expliquant les mots difficiles (IA Gemini ou Claude).
+1. Lit la leçon (photos, PDF ou texte) et la réécrit avec des mots simples, en expliquant les mots difficiles (IA Gemini ou Claude).
 2. Dessine une illustration par étape, **sur le PC** (Z-Image-Turbo, carte NVIDIA 12 Go et plus ; sinon dessins simplifiés).
 3. Enregistre la voix du conteur phrase par phrase, **sur le PC** (Chatterbox Multilingual), et vérifie chaque phrase à l'écoute (Whisper).
 4. Assemble un diaporama HTML qui défile au rythme de la voix et fonctionne hors ligne.
